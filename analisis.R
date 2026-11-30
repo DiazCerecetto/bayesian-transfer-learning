@@ -54,3 +54,27 @@ lines(phis, DIC[, fuentes == 44], lwd = 2, col = 3)
 lines(phis, DIC[, fuentes == 60], lwd = 2, col = 4)
 legend("right", c("S = 18%", "S = 30%", "S = 44%", "S = 60%"), col = 1:4, lwd = 2, bty = "n", cex = 0.8)
 dev.off()
+
+# Parte 5: datos reales, balotaje en Colonia
+#   Datos: Corte Electoral, catálogo de datos abiertos (resultados por circuito, balotajes 2019 y 2024)
+#   theta = proporción de votos al FA entre los dos candidatos en Colonia, 2024
+#   T: 5 circuitos de Colonia de 2024 sorteados (163, 86, 131, 266 y 208)
+#   S: todos los circuitos de Colonia en el balotaje 2019
+#   Resultado final 2024: 42414 de 93684 (45.3 %)
+y_T <- 757
+n_T <- 1538
+y_S <- 41946
+n_S <- 94057
+theta <- seq(0.001, 0.999, by = 0.001)  # grilla más fina: con n_S grande la posterior es muy angosta
+colonia <- data.frame(phi = phis, media = NA, li = NA, ls = NA, DIC = NA)
+for (i in 1:length(phis)) {
+  phi <- phis[i]
+  posterior <- dbinom(y_T, n_T, theta) * dbinom(y_S, n_S, theta)^phi * dbeta(theta, 1, 1)
+  set.seed(84735)
+  muestra <- sample(theta, 10000, replace = TRUE, prob = posterior / sum(posterior))
+  D <- -2 * dbinom(y_T, n_T, muestra, log = TRUE)
+  D_media <- -2 * dbinom(y_T, n_T, mean(muestra), log = TRUE)
+  colonia[i, ] <- c(phi, mean(muestra), quantile(muestra, c(0.025, 0.975)), 2 * mean(D) - D_media)
+}
+print(round(colonia, 4), row.names = FALSE)
+capture.output(print(round(colonia, 4), row.names = FALSE), file = "resultados/salida-colonia.txt")

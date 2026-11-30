@@ -21,6 +21,7 @@ figuras/
   sensibilidad-fuente.png                # Figura incluida en el informe
 resultados/
   salida-power-prior.txt                 # φ elegido y DIC mínimo para cada fuente (anexo)
+  salida-colonia.txt                     # Ejemplo con datos reales del balotaje en Colonia (anexo)
 informe.pdf                             # Copia final para descargar
 index.html                              # Explorador autónomo, con CSS y JS incluidos
 .github/workflows/publicar.yml           # Publicación en GitHub Pages
@@ -54,9 +55,9 @@ El primer comando regenera la salida numérica y la figura. El segundo genera
 la entrega (`cp build/informe.pdf informe.pdf` en Bash, o
 `Copy-Item build/informe.pdf informe.pdf` en PowerShell).
 
-La tabla del informe y los pesos del explorador (`sensitivity` en `index.html`)
-están escritos a mano a partir de `resultados/salida-power-prior.txt`; si se
-cambia el experimento, hay que actualizarlos. El explorador se abre localmente
+Las tablas del informe y los pesos del explorador (`sensitivity` en `index.html`)
+están escritos a mano a partir de `resultados/salida-power-prior.txt` y
+`resultados/salida-colonia.txt`; si se cambia el experimento, hay que actualizarlos. El explorador se abre localmente
 con `index.html`, sin servidor ni paquetes.
 
 ## Experimento y lectura de resultados
@@ -74,6 +75,21 @@ exacta condicionada a ese peso; no incorporan la incertidumbre de su selección.
 En esta configuración los primeros pesos nulos aparecen en S = 6 % por abajo
 y S = 54 % por arriba. Estos cortes dependen de la grilla, los tamaños y el
 ruido de Monte Carlo; no son umbrales generales de transferencia.
+
+## Ejemplo con datos reales
+
+La parte 5 de `analisis.R` aplica el mismo procedimiento al balotaje en Colonia,
+con los resultados por circuito de la Corte Electoral
+([Balotaje 2019](https://catalogodatos.gub.uy/dataset/corte-electoral-balotaje_2019) y
+[Balotaje 2024](https://catalogodatos.gub.uy/dataset/corte-electoral-balotaje_2024)).
+T son los circuitos 163, 86, 131, 266 y 208 de 2024 (757 votos al Frente Amplio
+de 1538) y S es todo Colonia en 2019 (41946 de 94057). El resultado final de 2024
+fue 42414 de 93684 (45,3 %). Los conteos están escritos en el script, así que no
+hace falta bajar los datos para reproducirlo. Se usa una grilla de θ de paso 0,001
+porque con n_S tan grande la posterior es muy angosta.
+
+El DIC elige φ = 0 (media posterior 49,2 %), aunque con φ = 0,1 la media
+posterior (45,2 %) queda casi en el resultado final.
 
 ## Publicación automática
 

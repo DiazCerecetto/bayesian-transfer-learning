@@ -11,6 +11,9 @@
 
 \definecolor{azul}{HTML}{245B91}
 
+\usepackage{caption}
+\DeclareCaptionLabelSeparator{guion}{ - }
+
 \pagestyle{plain}
 
 \hypersetup{
@@ -173,6 +176,8 @@ En el Práctico 2 vimos aproximación por grilla y Monte Carlo. En nuestro ejemp
 
 \section{4. Ejemplo en R}\label{sec:ejemplo}
 
+\subsection{4.1 Datos simulados}\label{sec:simulados}
+
 Fijamos $T$ con $6$ éxitos de $20$ ensayos ($30\%$) y $S$ de $100$ observaciones. Usamos una previa $\theta\sim\BetaDist(1,1)$ y variamos el número de éxitos de $S$. Una vez elegimos un $S$ nuevo, probamos valores de $\phi$ entre $0$ y $1$, con paso $0.1$ y aproximamos como vimos en el Práctico 2. Con esas muestras calculamos el $\DIC$ y elegimos el menor. Cuando la fuente está cerca del $30\%$, el criterio permite incorporarla completa. Con $S=28\%$, $29\%$, $31\%$ o $32\%$, el criterio elige $\phi=1$. Al aumentar la diferencia aparecen pesos intermedios, por ejemplo, con $S=18\%$ o $44\%$, se elige $\phi=0.3$. El Cuadro~\ref{tab:sensibilidad} muestra algunos valores.
 
 \begin{table}[H]
@@ -208,15 +213,40 @@ Los primeros ceros aparecen en $6\%$ y $54\%$, respectivamente.
 \label{fig:sensibilidad}
 \end{figure}
 
+\subsection{4.2 Balotaje en Colonia}\label{sec:colonia}
+
+Para probar el modelo con datos reales usamos los resultados por circuito del balotaje que publica la Corte Electoral en su catálogo de datos abiertos. Tomamos $\theta$ como la proporción de votos al Frente Amplio en Colonia en el balotaje 2024, contando solo los votos a los dos candidatos. Para $T$ sorteamos 5 circuitos de Colonia de 2024, como si fueran las primeras mesas escrutadas la noche de la elección, con $y_T=757$ votos al Frente Amplio de $n_T=1538$ ($49.2\%$). Para $S$ usamos todos los circuitos de Colonia del balotaje anterior, con $y_S=41946$ de $n_S=94057$ ($44.6\%$). La ventaja de estos datos es que conocemos el resultado final, $42414$ de $93684$ ($45.3\%$), y podemos ver si usar la fuente mejora la estimación. En el Cuadro~\ref{tab:colonia} se pueden observar en la primera columna algunos valores de $\phi$, en la segunda la media posterior de $\theta$, en la tercera el intervalo de credibilidad al $95\%$ y en la cuarta el $\DIC$.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$\phi$ & $E(\theta\mid y_T,y_S,\phi)$ & Intervalo $95\%$ & $\DIC$ \\
+\midrule
+0 & 0.492 & $[0.467,\ 0.517]$ & 9.80 \\
+0.1 & 0.452 & $[0.443,\ 0.462]$ & 17.85 \\
+0.2 & 0.450 & $[0.443,\ 0.456]$ & 19.19 \\
+0.5 & 0.447 & $[0.443,\ 0.452]$ & 20.26 \\
+1 & 0.447 & $[0.444,\ 0.450]$ & 20.63 \\
+\bottomrule
+\end{tabular}
+\captionsetup{labelsep=guion}
+\caption{Media posterior, intervalo y $\DIC$ para algunos valores de $\phi$.}
+\label{tab:colonia}
+\end{table}
+
+Se puede observar que el $\DIC$ elige $\phi=0$, es decir, descarta la fuente, y la estimación queda en $49.2\%$, cuatro puntos por encima del resultado. Con $\phi=0.1$ la media posterior es $45.2\%$, casi el valor real. En este caso transferir ayudaba y el criterio no lo detectó. El $\DIC$ se calcula solo con los datos de $T$, que indican $49.2\%$.
+
 \section{5. Valoración crítica y limitaciones del enfoque}\label{sec:critica}
 
-El principal limitador es que tenemos que saber asignar bien $\phi$. Al asignarle una previa no estamos garantizando que los datos permitan estimarlo con precisión, sin embargo, los autores advierten que su posterior puede cambiar poco respecto de la previa. Además, los intervalos posteriores no van a incorporar la incertidumbre de $\phi$ porque luego de que aplicamos la grilla, lo damos por conocido. Finalmente, más a nivel general del artículo, vemos que no ofrece una comparación de todos los métodos.
+El principal limitador es que tenemos que saber asignar bien $\phi$. Al asignarle una previa no estamos garantizando que los datos permitan estimarlo con precisión, sin embargo, los autores advierten que su posterior puede cambiar poco respecto de la previa. Además, los intervalos posteriores no van a incorporar la incertidumbre de $\phi$ porque luego de que aplicamos la grilla, lo damos por conocido. En el ejemplo de Colonia el $\DIC$ descartó la fuente aunque usarla acercaba la estimación al resultado real. Finalmente, más a nivel general del artículo, vemos que no ofrece una comparación de todos los métodos.
 
 \section{6. Partes que necesitamos estudiar más}\label{sec:nocomprendido}
 
 \begin{itemize}
 \item Como nos centramos en la transferencia de modelos, nos falta estudiar con más detalle los otros métodos para entender cómo funcionan y cuándo se pueden aplicar.
-\item Deberíamos estudiar mejor cómo se calcula el $\DIC$ y cuáles son sus limitaciones para elegir $\phi$. También nos queda investigar más a fondo si la transferencia aporta mejoras en algún problema con datos reales.
+\item Deberíamos estudiar mejor cómo se calcula el $\DIC$ y cuáles son sus limitaciones para elegir $\phi$. Con el ejemplo de Colonia probamos un caso con datos reales. Nos falta ver qué pasa en otros departamentos y con un modelo que tenga en cuenta que los votos vienen agrupados por circuito, como los modelos jerárquicos vistos en el curso.
 \end{itemize}
 
 \clearpage
@@ -246,6 +276,10 @@ El script \path{analisis.R} calcula el $\DIC$ para cada fuente y cada peso, y ge
 Salida de consola del experimento de fuente variable con aproximación por grilla ($99$ puntos en $[0.01,0.99]$, $10000$ muestras, semilla \texttt{84735}):
 
 \lstinputlisting[language={},backgroundcolor=\color{white}]{resultados/salida-power-prior.txt}
+
+Salida del ejemplo con datos de Colonia (grilla de paso $0.001$ en $[0.001,0.999]$, $10000$ muestras, semilla \texttt{84735}):
+
+\lstinputlisting[language={},backgroundcolor=\color{white}]{resultados/salida-colonia.txt}
 
 \clearpage
 \subsection{Anexo B: Uso de IA}\label{anexo:ia}
