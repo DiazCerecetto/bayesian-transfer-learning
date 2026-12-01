@@ -87,7 +87,7 @@ El artículo es un resumen de cómo se puede adaptar la inferencia bayesiana cua
 \item En la Sección 7 se muestra la importancia de implementar estos modelos en aplicaciones y software reproducible para facilitar la interpretación y el uso práctico de los resultados.
 \end{itemize}
 
-Nosotros elegimos trabajar más a detalle la Sección 6, en la que se aborda la transferencia de modelos entre un dominio fuente $S$ y un dominio final $T$. Esto con el objetivo de solucionar el problema de tener pocos datos en $T$. El marco de trabajo es encuestas ecológicas en distintas zonas de la Antártida, regulando cuánto peso recibe la fuente para no degradar las estimaciones si ambos dominios difieren mucho.
+Nosotros elegimos trabajar más a detalle la Sección 6, en la que se aborda la transferencia de modelos entre un dominio fuente $S$ y un dominio final $T$. Esto con el objetivo de solucionar el problema de tener pocos datos en $T$. A diferencia de las otras secciones, no tiene un caso aplicado. Plantea el problema en general, como pasar un modelo de un conjunto de datos o de un lugar a otro, y presenta las \emph{power priors} para regular cuánto peso recibe la fuente y no degradar las estimaciones si ambos dominios difieren mucho.
 
 \section{2. Resultado central}\label{sec:resultado}
 
@@ -247,11 +247,13 @@ El principal limitador es que tenemos que saber asignar bien $\phi$. Al asignarl
 \section{6. Partes que necesitamos estudiar más}\label{sec:nocomprendido}
 
 \begin{itemize}
-\item Como nos centramos en la transferencia de modelos, nos falta estudiar con más detalle los otros métodos para entender cómo funcionan y cuándo se pueden aplicar.
-\item Deberíamos estudiar mejor cómo se calcula el $\DIC$ y cuáles son sus limitaciones para elegir $\phi$. Con el ejemplo de Colonia probamos un caso con datos reales. Nos falta ver qué pasa en otros departamentos y con un modelo que tenga en cuenta que los votos vienen agrupados por circuito, como los modelos jerárquicos vistos en el curso.
+\item \textbf{Las otras secciones.} Como nos centramos en la sección 6, no estudiamos a fondo los métodos de las demás, como el análisis federado de la sección 4 o el ABC de la sección 5, que reemplaza la verosimilitud por simulaciones. Para el ABC podríamos partir del muestreo por rechazo que vimos en el curso.
+\item \textbf{Los otros métodos de transferencia.} La sección 6 nombra métodos que no conocemos, como TrAdaBoost.R2, que repondera cada dato de la fuente y del objetivo, los filtros \emph{knockoff}, que eligen qué datos de la fuente usar en modelos lineales generalizados, y los procesos gaussianos de transferencia, que multiplican por un $\lambda\in[0,1]$ la relación entre puntos de distintos dominios. Para entenderlos tendríamos que estudiar \emph{boosting} y procesos gaussianos, que no vimos en el curso. La regularización, que el artículo también usa para ajustar el peso de la fuente, sí la vimos en regresión en altas dimensiones.
+\item \textbf{La previa para $\phi$.} El artículo dice que, aunque $S$ y $T$ vengan de la misma distribución, la posterior de $\phi$ queda casi igual a su previa, y remite a otro trabajo para la explicación. No entendimos por qué pasa. Para eso tendríamos que estudiar cómo se normaliza la \emph{power prior} cuando $\phi$ es desconocido. En el Beta--Binomial esa constante sale con la función beta, pero en otros modelos no.
+\item \textbf{El $\DIC$ y otros criterios.} Además del $\DIC$, el artículo menciona criterios de verosimilitud penalizada, la verosimilitud marginal y la pseudo verosimilitud marginal, todos calculados solo con los datos de $T$. El $\DIC$ no lo vimos en el curso, y en Colonia eligió $\phi=0$ aunque $\phi=0.1$ estimaba mejor. Tendríamos que estudiar cómo penaliza la complejidad y compararlo con lo que vimos para evaluar modelos, como la validación cruzada y el ELPD, para saber si otro criterio hubiera elegido mejor.
+\item \textbf{Un modelo por circuitos.} En Colonia tratamos todos los votos como una sola binomial, aunque vienen agrupados por circuito. Nos falta estudiar cómo combinar la \emph{power prior} con un modelo jerárquico como los vistos en el curso, y probarlo en otros departamentos.
 \end{itemize}
 
-\clearpage
 \section{7. Trabajo con IA}\label{sec:ia}
 
 Usamos Claude Opus 5.5. Para darle contexto incluimos en el repositorio local las diapositivas del curso, los prácticos, los talleres, los libros y el artículo.
@@ -269,7 +271,6 @@ También usamos la IA para generar y ajustar el ejemplo Beta--Binomial en R base
 
 El script \path{analisis.R} calcula el $\DIC$ para cada fuente y cada peso, y genera la figura y la salida numérica. El anexo incluye el código y los extractos de la interacción. El ejemplo simulado permite estudiar cómo cambia la selección de $\phi$. El de Colonia es un solo caso con datos reales, por lo que tampoco alcanza para validar el método.
 
-\clearpage
 \section{Anexo}\label{sec:anexo}
 
 \subsection{Anexo A: código en R y salidas numéricas}\label{anexo:codigo}
