@@ -56,11 +56,6 @@ legend("right", c("S = 18%", "S = 30%", "S = 44%", "S = 60%"), col = 1:4, lwd = 
 dev.off()
 
 # Parte 5: datos reales, balotaje en Colonia
-#   Datos: Corte Electoral, catálogo de datos abiertos (resultados por circuito, balotajes 2019 y 2024)
-#   theta = proporción de votos al FA entre los dos candidatos en Colonia, 2024
-#   T: 5 circuitos de Colonia de 2024 sorteados (163, 86, 131, 266 y 208)
-#   S: todos los circuitos de Colonia en el balotaje 2019
-#   Resultado final 2024: 42414 de 93684 (45.3 %)
 y_T <- 757
 n_T <- 1538
 y_S <- 41946

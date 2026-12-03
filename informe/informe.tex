@@ -57,11 +57,12 @@
            {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
 }
 
-% Líneas de analisis.R resaltadas en el Anexo A: posterior, muestra, DIC y phi elegido.
+% Líneas de analisis.R resaltadas en el Anexo A: posterior, muestra, DIC y phi elegido,
+% y en Colonia posterior, muestra y DIC con media e intervalo.
 % Son números de línea del archivo: si cambia el código, hay que actualizarlos.
 \definecolor{resaltado}{HTML}{FFEE99}
 \newcommand{\lineasresaltadas}{}
-\forcsvlist{\listadd\lineasresaltadas}{22,24,26,27,28,38}
+\forcsvlist{\listadd\lineasresaltadas}{22,24,26,27,28,38,67,69,70,71,72}
 \newcommand{\resaltarlinea}[1]{%
   \xifinlist{#1}{\lineasresaltadas}%
     {\rlap{\smash{\color{resaltado}\rule[-2.85pt]{\linewidth}{9.5pt}}}}{}%
@@ -87,7 +88,7 @@ El artículo es un resumen de cómo se puede adaptar la inferencia bayesiana cua
 \item En la Sección 7 se muestra la importancia de implementar estos modelos en aplicaciones y software reproducible para facilitar la interpretación y el uso práctico de los resultados.
 \end{itemize}
 
-Nosotros elegimos trabajar más a detalle la Sección 6, en la que se aborda la transferencia de modelos entre un dominio fuente $S$ y un dominio final $T$. Esto con el objetivo de solucionar el problema de tener pocos datos en $T$. A diferencia de las otras secciones, no tiene un caso aplicado. Plantea el problema en general, como pasar un modelo de un conjunto de datos o de un lugar a otro, y presenta las \emph{power priors} para regular cuánto peso recibe la fuente y no degradar las estimaciones si ambos dominios difieren mucho.
+Nosotros elegimos trabajar más a detalle la Sección 6, en la que se aborda la transferencia de modelos entre un dominio fuente $S$ y un dominio final $T$. Esto con el objetivo de solucionar el problema de tener pocos datos en $T$. A diferencia de las otras secciones, no tiene un caso aplicado. Plantea el problema en general, como pasar un modelo de un conjunto de datos o de un lugar a otro.
 
 \section{2. Resultado central}\label{sec:resultado}
 
@@ -109,7 +110,7 @@ Si ambos dominios son similares, entonces un $\phi$ alto puede mejorar la precis
 Para elegir $\phi$, se presentan dos alternativas:
 \begin{itemize}
 \item Asignarle una previa $\phi\sim\Unif(0,1)$ y obtener su posterior junto con la de $\theta$. Esto requiere normalizar la \emph{power prior} para cada $\phi$, lo que puede ser costoso. Además, los autores señalan que la posterior de $\phi$ suele diferir poco de su previa, por lo que los datos aportan poca información para elegirlo.
-\item La otra opción es hacer un grid search con valores de $\phi$ y elegir con algún criterio, en el paper se menciona el criterio de información de devianza ($\DIC$), calculado solo con los datos de $T$. La idea del $\DIC$ es corregir el optimismo de evaluar un modelo con los mismos datos que se usaron para ajustarlo, un problema que vimos en el teórico al evaluar modelos.
+\item La otra opción es hacer un grid search con valores de $\phi$ y elegir con algún criterio, en el paper se menciona el criterio de información de devianza ($\DIC$), calculado solo con los datos de $T$. Según Claude, la idea del $\DIC$ es corregir el optimismo de evaluar un modelo con los mismos datos que se usaron para ajustarlo, un problema que vimos en el teórico al evaluar modelos.
 \end{itemize}
 
 \section{3. Conexión con los contenidos del curso}\label{sec:conexion}
@@ -247,11 +248,10 @@ El principal limitador es que tenemos que saber asignar bien $\phi$. Al asignarl
 \section{6. Partes que necesitamos estudiar más}\label{sec:nocomprendido}
 
 \begin{itemize}
-\item \textbf{Las otras secciones.} Como nos centramos en la sección 6, no estudiamos a fondo los métodos de las demás, como el análisis federado de la sección 4 o el ABC de la sección 5, que reemplaza la verosimilitud por simulaciones. Para el ABC podríamos partir del muestreo por rechazo que vimos en el curso.
-\item \textbf{Los otros métodos de transferencia.} La sección 6 nombra métodos que no conocemos, como TrAdaBoost.R2, que repondera cada dato de la fuente y del objetivo, los filtros \emph{knockoff}, que eligen qué datos de la fuente usar en modelos lineales generalizados, y los procesos gaussianos de transferencia, que multiplican por un $\lambda\in[0,1]$ la relación entre puntos de distintos dominios. Para entenderlos tendríamos que estudiar \emph{boosting} y procesos gaussianos, que no vimos en el curso. La regularización, que el artículo también usa para ajustar el peso de la fuente, sí la vimos en regresión en altas dimensiones.
-\item \textbf{La previa para $\phi$.} El artículo dice que, aunque $S$ y $T$ vengan de la misma distribución, la posterior de $\phi$ queda casi igual a su previa, y remite a otro trabajo para la explicación. No entendimos por qué pasa. Para eso tendríamos que estudiar cómo se normaliza la \emph{power prior} cuando $\phi$ es desconocido. En el Beta--Binomial esa constante sale con la función beta, pero en otros modelos no.
-\item \textbf{El $\DIC$ y otros criterios.} Además del $\DIC$, el artículo menciona criterios de verosimilitud penalizada, la verosimilitud marginal y la pseudo verosimilitud marginal, todos calculados solo con los datos de $T$. El $\DIC$ no lo vimos en el curso, y en Colonia eligió $\phi=0$ aunque $\phi=0.1$ estimaba mejor. Tendríamos que estudiar cómo penaliza la complejidad y compararlo con lo que vimos para evaluar modelos, como la validación cruzada y el ELPD, para saber si otro criterio hubiera elegido mejor.
-\item \textbf{Un modelo por circuitos.} En Colonia tratamos todos los votos como una sola binomial, aunque vienen agrupados por circuito. Nos falta estudiar cómo combinar la \emph{power prior} con un modelo jerárquico como los vistos en el curso, y probarlo en otros departamentos.
+\item Como nos centramos en la Sección 6, no estudiamos a fondo los demás métodos del artículo. Aun así, nos resultó de interés el ejemplo del monitoreo de barreras de coral, por cómo eligen dónde muestrear para que cada dato aporte lo más posible.
+\item El artículo dice que, aunque $S$ y $T$ vengan de la misma distribución, la posterior de $\phi$ queda casi igual a su previa, y remite a otro trabajo para la explicación. No entendimos por qué pasa. Para eso tendríamos que estudiar cómo se normaliza la \emph{power prior} cuando $\phi$ es desconocido. En el Beta--Binomial esa constante sale con la función beta, pero en otros modelos no.
+\item Además del $\DIC$, el artículo menciona otros criterios. El $\DIC$ no lo vimos en el curso, y como vimos en el ejemplo, en Colonia eligió $\phi=0$ aunque $\phi=0.1$ estimaba mejor. Tendríamos que estudiar cómo evaluar distintos métodos de selección por grilla, y compararlos con la otra opción del artículo, que es asignarle una previa a $\phi$, para ver cuáles funcionan mejor en qué tipos de problemas.
+\item En Colonia tratamos todos los votos como una sola binomial, aunque vienen agrupados por circuito. Nos falta estudiar cómo combinar la \emph{power prior} con un modelo jerárquico como los vistos en el curso, y probarlo en otros departamentos.
 \end{itemize}
 
 \section{7. Trabajo con IA}\label{sec:ia}
@@ -261,7 +261,7 @@ Usamos Claude Opus 5.5. Para darle contexto incluimos en el repositorio local la
 \etapa{Parte a: resumen y evaluación}
 Le pedimos un resumen breve de la sección 6 del artículo. La respuesta identifica correctamente el objetivo de transferir información desde una fuente con más datos hacia un dominio objetivo con pocos datos. También explica los extremos $\phi=0$ y $\phi=1$, el riesgo de transferencia negativa y la dificultad de aprender el peso a partir de los datos.
 
-Hay al menos dos aspectos para agregar al resumen. Primero, el pedido se centró en la sección 6 y, por eso, la respuesta no resume el artículo completo: falta situar la transferencia junto con las otras aplicaciones y desafíos que describimos en la \hyperref[sec:ideas]{Sección 1}. Segundo, falta precisar la elección del peso mediante una grilla y el $\DIC$ calculado solo con los datos de $T$, así como distinguir ese procedimiento de asignar una previa a $\phi$. Incorporamos esta explicación en la \hyperref[sec:resultado]{Sección 2}. El prompt y la respuesta se adjuntan en el \hyperref[anexo:ia]{Anexo B}.
+El pedido se centró en la sección 6 y, por eso, la respuesta no resume el artículo completo. Esto, sumado al contexto suministrado y a que es un modelo de frontera, hizo posible obtener un resumen en el que no se detectaron mayores problemas, sólo cosas faltantes, lo cual puede estar más relacionado con el prompt suministrado que con la capacidad del modelo o la complejidad del problema. Por ejemplo, no menciona la técnica que utiliza $\DIC$ por grid para obtener el mejor modelo. Para mejorar el resumen podríamos ser más específicos con la completitud del contenido dentro del prompt. El prompt y la respuesta se adjuntan en el \hyperref[anexo:ia]{Anexo B}.
 
 \etapa{Parte b: uso como tutor}
 Le pedimos simplificar la transferencia entre dominios y la elección de $\phi$. La explicación ayudó a entender cómo se regula la influencia de la fuente. La IA introdujo la expresión «transferencia positiva» y repreguntamos si aparecía en el artículo. Contrastamos la respuesta con la sección 6, página 16: los autores mencionan explícitamente la «transferencia negativa» cuando la información de la fuente perjudica la inferencia o la predicción. La repregunta y la corrección se incluyen en el anexo. La explicación del $\DIC$ de la \hyperref[sec:resultado]{Sección 2} también salió de Claude, y coincide con lo que vimos en el teórico sobre evaluar un modelo con los mismos datos del ajuste.
@@ -269,8 +269,7 @@ Le pedimos simplificar la transferencia entre dominios y la elección de $\phi$.
 \etapa{Parte c: ejemplo en R}
 También usamos la IA para generar y ajustar el ejemplo Beta--Binomial en R base. Además del material del curso, le indicamos que consultara la consigna. En particular, el Práctico 2 sirvió de referencia para la aproximación por grilla y Monte Carlo. Las instrucciones se precisaron mediante intercambios y correcciones para mantener la coherencia entre código, resultados y explicación.
 
-El script \path{analisis.R} calcula el $\DIC$ para cada fuente y cada peso, y genera la figura y la salida numérica. El anexo incluye el código y los extractos de la interacción. El ejemplo simulado permite estudiar cómo cambia la selección de $\phi$. El de Colonia es un solo caso con datos reales, por lo que tampoco alcanza para validar el método.
-
+El script \path{analisis.R} calcula el $\DIC$ para cada fuente y cada peso, y genera la figura y la salida numérica. El anexo incluye el código y los extractos de la interacción. El ejemplo simulado permite estudiar cómo cambia la selección de $\phi$.
 \section{Anexo}\label{sec:anexo}
 
 \subsection{Anexo A: código en R y salidas numéricas}\label{anexo:codigo}
@@ -278,11 +277,7 @@ El script \path{analisis.R} calcula el $\DIC$ para cada fuente y cada peso, y ge
 \lstinputlisting[numbers=left,numbersep=0pt,numberstyle=\resaltarlinea]{analisis.R}
 
 \clearpage
-Salida de consola del experimento de fuente variable con aproximación por grilla ($99$ puntos en $[0.01,0.99]$, $10000$ muestras, semilla \texttt{84735}):
-
 \lstinputlisting[language={},backgroundcolor=\color{white}]{resultados/salida-power-prior.txt}
-
-Salida del ejemplo con datos de Colonia (grilla de paso $0.001$ en $[0.001,0.999]$, $10000$ muestras, semilla \texttt{84735}):
 
 \lstinputlisting[language={},backgroundcolor=\color{white}]{resultados/salida-colonia.txt}
 
